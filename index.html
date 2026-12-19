@@ -1,230 +1,218 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AvtoTest Mini App</title>
-  <script src="https://telegram.org"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--tg-theme-bg-color, #f2f4f7);
-      color: var(--tg-theme-text-color, #111827);
-      padding: 14px;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .card {
-      background: var(--tg-theme-secondary-bg-color, #ffffff);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    }
-    .photo {
-      width: 100%;
-      max-height: 340px;
-      object-fit: contain;
-      border-radius: 10px;
-      background: #e5e7eb;
-      margin-bottom: 12px;
-      display: block;
-    }
-    .question {
-      font-size: 16px;
-      font-weight: 600;
-      line-height: 1.4;
-      margin-bottom: 12px;
-    }
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    button.opt {
-      text-align: left;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      color: #111827;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    button.opt.correct {
-      background: #dcfce7;
-      border-color: #16a34a;
-      color: #14532d;
-      font-weight: 600;
-    }
-    button.opt.wrong {
-      background: #fee2e2;
-      border-color: #dc2626;
-      color: #7f1d1d;
-    }
-    button.opt:disabled { cursor: default; }
-    .explain {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #eff6ff;
-      color: #1e3a8a;
-      font-size: 14px;
-      line-height: 1.4;
-      display: none;
-    }
-    .next-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      display: none;
-    }
-    .result {
-      text-align: center;
-      padding: 24px 12px;
-    }
-    .result h2 { margin-bottom: 8px; }
-  </style>
-</head>
-<body>
-  <div class="top">
-    <span id="counter">Savol 1 / 3</span>
-    <span id="score">Toʻgʻri: 0</span>
-  </div>
-
-  <div class="card" id="quizCard">
-    <img id="qImage" class="photo" src="" alt="Savol rasmi" />
-    <div id="qText" class="question"></div>
-    <div id="options" class="options"></div>
-    <div id="explain" class="explain"></div>
-    <button id="nextBtn" class="next-btn">Keyingi savol</button>
-  </div>
-
-  <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const QUESTIONS = [
-      {
-        image: "images/image1.jpg?v=2",
-        question: "Qaysi avtomobil chorrahani birinchi kesib oʻtadi?",
-        options: [
-          "A) Faqat sariq",
-          "B) Yashil",
-          "C) Oq",
-          "D) Sariq bilan oq bir vaqtda",
-          "E) Sariq va yashil",
-          "F) Hammasi bir vaqtda"
-        ],
-        correct: 3,
-        explanation: "Toʻgʻri javob: D) Sariq bilan oq bir vaqtda."
-      },
-      {
-        image: "images/image2.jpg?v=2",
-        question: "Yoʻl nechta qatnov qismidan iborat?",
-        options: [
-          "A) 1",
-          "B) 2",
-          "C) 3",
-          "D) 4"
-        ],
-        correct: 0,
-        explanation: "Toʻgʻri javob: A) 1."
-      },
-      {
-        image: "images/image3.jpg?v=2",
-        question: "Koʻk avtomobil oqga yoʻl berishi kerakmi?",
-        options: [
-          "A) Ha",
-          "B) Yoʻq"
-        ],
-        correct: 0,
-        explanation: "Toʻgʻri javob: A) Ha."
-      }
-    ];
-
-    let current = 0;
-    let score = 0;
-
-    const counterEl = document.getElementById("counter");
-    const scoreEl = document.getElementById("score");
-    const cardEl = document.getElementById("quizCard");
-    const imgEl = document.getElementById("qImage");
-    const textEl = document.getElementById("qText");
-    const optionsEl = document.getElementById("options");
-    const explainEl = document.getElementById("explain");
-    const nextBtn = document.getElementById("nextBtn");
-
-    function renderQuestion() {
-      const q = QUESTIONS[current];
-      counterEl.textContent = `Savol ${current + 1} / ${QUESTIONS.length}`;
-      scoreEl.textContent = `Toʻgʻri: ${score}`;
-      imgEl.removeAttribute("src");
-      imgEl.src = q.image;
-      textEl.textContent = q.question;
-      optionsEl.innerHTML = "";
-      explainEl.style.display = "none";
-      nextBtn.style.display = "none";
-
-      q.options.forEach((label, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "opt";
-        btn.textContent = label;
-        btn.onclick = () => selectAnswer(idx);
-        optionsEl.appendChild(btn);
-      });
-    }
-
-    function selectAnswer(chosenIdx) {
-      const q = QUESTIONS[current];
-      const buttons = optionsEl.querySelectorAll("button.opt");
-      buttons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === q.correct) b.classList.add("correct");
-        if (i === chosenIdx && chosenIdx !== q.correct) b.classList.add("wrong");
-      });
-
-      if (chosenIdx === q.correct) score++;
-      scoreEl.textContent = `Toʻgʻri: ${score}`;
-      explainEl.textContent = q.explanation;
-      explainEl.style.display = "block";
-      nextBtn.textContent = current === QUESTIONS.length - 1 ? "Natijani koʻrish" : "Keyingi savol";
-      nextBtn.style.display = "block";
-    }
-
-    nextBtn.onclick = () => {
-      current++;
-      if (current < QUESTIONS.length) {
-        renderQuestion();
-      } else {
-        cardEl.innerHTML = `
-          <div class="result">
-            <h2>Test tugadi!</h2>
-            <p>${QUESTIONS.length} ta savoldan <b>${score}</b> tasiga toʻgʻri javob berdingiz.</p>
-            <button class="next-btn" style="display:block" onclick="location.reload()">Qayta boshlash</button>
-          </div>
-        `;
-      }
-    };
-
-    renderQuestion();
-  </script>
-</body>
-</html>
+[12/19/2026 8:53 PM] Chalgʻituvchi testlar: [
+  {
+    "id": 1,
+    "image": "images/image1.jpg?v=2",
+    "topic": "Chorrahalarda harakatlanish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Qaysi avtomobil chorrahani birinchi kesib oʻtadi?",
+    "options": [
+      "A) Faqat sariq",
+      "B) Yashil",
+      "C) Oq",
+      "D) Sariq bilan oq bir vaqtda",
+      "E) Sariq va yashil",
+      "F) Hammasi bir vaqtda"
+    ],
+    "correct": 3,
+    "optionReasons": [
+      "Sariq avtomobilning yoʻli boʻsh, lekin oq avtomobil ham uning trayektoriyasini kesib oʻtmagani uchun oq kutishi shart emas.",
+      "Yashil avtomobil boshqa transport yoʻnalishiga yoʻl berishi kerak, shuning uchun birinchi kira olmaydi.",
+      "Oq avtomobil yolgʻiz emas — u bilan bir paytda sariq avtomobil ham xalaqit bermay oʻta oladi.",
+      "Sariq va oq avtomobillarning harakat yoʻnalishlari kesishmaydi, shuning uchun ikkalasi bir vaqtda oʻtadi.",
+      "Yashil avtomobil sariq bilan birga birinchi boʻlib kira olmaydi.",
+      "Hamma avtomobillarning yoʻllari xavfsiz emas — bir vaqtda harakatlanish toʻqnashuvga olib keladi."
+    ],
+    "ruleRef": "Manba: Chorrahalarda harakatlanish qoidalari"
+  },
+  {
+    "id": 2,
+    "image": "images/image2.jpg?v=2",
+    "topic": "Umumiy qoidalar",
+    "ticket": 1,
+    "hard": true,
+    "question": "Yoʻl nechta qatnov qismidan iborat?",
+    "options": [
+      "A) 1",
+      "B) 2",
+      "C) 3",
+      "D) 4"
+    ],
+    "correct": 0,
+    "optionReasons": [
+      "Oʻrtadagi koʻtarilgan qurilma uzluksiz ajratuvchi mintaqa emas, balki xavfsizlik orolchasi. Shuning uchun qatnov qismi bitta.",
+      "Yoʻl 2 ta qatnov qismiga faqat uzunasiga choʻzilgan ajratuvchi mintaqa boʻlgandagina boʻlinadi.",
+      "Bu yerda tasmalar sonini qatnov qismlari soni bilan adashtirmaslik kerak.",
+      "Chiziqlar bilan ajratilgan boʻlaklar alohida qatnov qismlari emas, harakatlanish tasmalaridir."
+    ],
+    "ruleRef": "Manba: YHQ umumiy tushunchalar (qatnov qismi va xavfsizlik orolchasi)"
+  },
+  {
+    "id": 3,
+    "image": "images/image3.jpg?v=2",
+    "topic": "Chorrahalarda harakatlanish",
+    "ticket": 1,
+    "hard": false,
+    "question": "Koʻk avtomobil oqga yoʻl berishi kerakmi?",
+    "options": [
+      "A) Ha",
+      "B) Yoʻq"
+    ],
+    "correct": 0,
+    "optionReasons": [
+      "Koʻk avtomobil ustunlikka ega boʻlgan oq avtomobilning harakat yoʻnalishiga xalaqit bermasligi uchun yoʻl berishi kerak.",
+      "Yoʻl bermasdan harakatlanish oq avtomobilning yoʻlini kesib, xavfli vaziyat yaratadi."
+    ],
+    "ruleRef": "Manba: Chorrahalarda yoʻl berish qoidasi"
+  },
+  {
+    "id": 4,
+    "image": "images/image4.jpg",
+    "topic": "Chorrahalarda harakatlanish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Chorraxani birinchi boʻlib qaysi transport vositasi kesib oʻtadi?",
+    "options": [
+      "A) Yashil",
+      "B) Sariq",
+      "C) Koʻk",
+      "D) Qizil",
+      "E) Oʻzaro kelishgan holatda kimdir birinchi oʻtadi"
+    ],
+    "correct": 1,
+    "optionReasons": [
+      "Yashilning oʻng tomonida (haydovchi oʻrindigʻidan qaraganda yuqorida) sariq avtomobil turibdi, shuning uchun u sariqqa yoʻl berishi kerak.",
+      "Teng ahamiyatli chorrahada sariq avtomobilning oʻng tomoni boʻsh — oʻng qoʻl qoidasiga koʻra u birinchi boʻlib oʻtadi.",
+      "4.1.1 «Toʻgʻriga harakatlanish» belgisi ustunlik bermaydi; koʻkning oʻngida yashil bor.",
+      "Qizil chapga burilmoqda va oʻng qoʻldagi hamda qarama-qarshidagi transportga yoʻl berishi shart.",
+      "Oʻng tomoni boʻsh boʻlgan ishtirokchi borligi uchun oʻzaro kelishuv emas, oʻng qoʻl qoidasi ishlaydi."
+    ],
+    "ruleRef": "Manba: Teng ahamiyatli chorrahalarda oʻng qoʻl qoidasi"
+  },
+  {
+    "id": 5,
+    "image": "images/image5.jpg",
+    "topic": "Umumiy qoidalar",
+    "ticket": 1,
+    "hard": true,
+    "question": "Bu chorraha-",
+    "options": [
+[12/19/2026 8:53 PM] Chalgʻituvchi testlar: "A) Tartibga solingan teng ahamiyatli",
+      "B) Tartibga solingan teng ahamiyatli boʻlmagan",
+      "C) Tartibga solinmagan teng ahamiyatga ega boʻlmagan",
+      "D) Tartibga solinmagan teng ahamiyatga ega boʻlgan",
+      "E) Bu chorraha emas"
+    ],
+    "correct": 3,
+    "optionReasons": [
+      "Bu yerda ishlab turgan svetofor yoki tartibga soluvchi yoʻq, shuning uchun chorraha tartibga solingan emas.",
+      "Svetofor yoki tartibga soluvchi boʻlmagani uchun «tartibga solingan» taʼrifi mos kelmaydi.",
+      "Imtiyoz belgilari (2.1, 2.4 va boshqalar) oʻrnatilmagan; koʻk dumaloq belgi esa faqat majburiy yoʻnalishni koʻrsatadi, ustunlik bermaydi.",
+      "Svetofor ham, tartibga soluvchi ham, imtiyoz belgilari ham yoʻq — demak, bu tartibga solinmagan teng ahamiyatga ega boʻlgan chorraha.",
+      "Yoʻllarning bir sathda tutashishi toʻlaqonli T-simon chorrahani hosil qiladi."
+    ],
+    "ruleRef": "Manba: YHQ chorraha turlari va buyuruvchi belgilar"
+  },
+  {
+    "id": 6,
+    "image": "images/image6.jpg",
+    "topic": "Chorrahalarda harakatlanish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Chorraxani birinchi boʻlib qaysi transport vositasi kesib oʻtadi?",
+    "options": [
+      "A) Sariq",
+      "B) Yashil",
+      "C) Koʻk",
+      "D) Qizil",
+      "E) Oq",
+      "F) Oq va qizil"
+    ],
+    "correct": 4,
+    "optionReasons": [
+      "Sariq avtomobilning oʻng tomonida boshqa transport yoʻnalishi bor, shuning uchun u birinchi oʻta olmaydi.",
+      "Yashil avtomobil oʻng qoʻl qoidasiga koʻra ustunlikka ega transportga yoʻl berishi kerak.",
+      "Koʻk avtomobilning oʻng tomonida pastdan kirib kelayotgan transportlar bor.",
+      "Qizil chap tasmadan burilmoqda va oʻng tomonida oq avtomobil turgani uchun unga yoʻl beradi.",
+      "Oq avtomobilning oʻng tomoni boʻsh va u oʻngga burilayotgani uchun chorrahani birinchi boʻlib kesib oʻtadi.",
+      "Qizil oqning chap tomonida joylashgan va oʻng qoʻl qoidasi boʻyicha oqni oʻtkazib yuborishi kerak."
+    ],
+    "ruleRef": "Manba: Teng ahamiyatli chorrahalar va 5.8.1 belgisi"
+  },
+  {
+    "id": 7,
+    "image": "images/image7.jpg",
+    "topic": "Yoʻl belgilari va chiziqlari",
+    "ticket": 1,
+    "hard": true,
+    "question": "Koʻrsatilgan yoʻnalishlardan nechtasiga harakatlanishga ruxsat etilgan?",
+    "options": [
+      "A) 1 ta",
+      "B) 2 ta",
+      "C) 3 ta",
+      "D) 4 ta",
+      "E) 5 ta",
+      "F) 6 ta"
+    ],
+    "correct": 1,
+    "optionReasons": [
+      "Ruxsat etilgan yoʻnalish bitta emas — chorraha oldidagi va chorrahadagi belgilar talabiga mos keladigan 2 ta yoʻnalish mavjud.",
+      "Chorrahadagi belgilar va chiziqlar talabini hisobga olganda koʻrsatilgan yoʻnalishlardan faqat 2 tasiga ruxsat etilgan.",
+      "Uchinchi yoʻnalish oʻrnatilgan belgi talabini buzadi, shuning uchun 3 ta emas.",
+      "Koʻrsatilgan yoʻnalishlarning aksariyati belgilar bilan cheklangan.",
+      "Bu yerda jami 5 ta harf (А, Б, В, Г, Д) bor, lekin ularning hammasiga ruxsat berilmagan.",
+      "Rasmda jami 5 ta yoʻnalish chizilgan, 6 ta emas."
+    ],
+    "ruleRef": "Manba: Chorrahadagi yoʻl belgilari va qayrilib olish qoidalari"
+  },
+  {
+    "id": 8,
+    "image": "images/image8.jpg",
+    "topic": "Harakatlanishni boshlash, manyovr qilish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Qaysi avtomobil qayrilsa qoidani buzmaydi?",
+    "options": [
+      "A) yashil",
+      "B) koʻk",
+      "C) qizil",
+      "D) yashil va qizil",
+      "E) koʻk va yashil",
+      "F) barchasi buzadi",
+      "G) hech kim buzmaydi"
+    ],
+    "correct": 1,
+    "optionReasons": [
+      "Yashil avtomobil chorraha ichida qayrilib olib, qarama-qarshi yoʻnalishga chiqish qoidasini buzadi.",
+      "Koʻk avtomobil chorraha hududida belgilarga zid kelmagan holda qayrilib olayotgani uchun qoidani buzmaydi.",
+      "Qizil avtomobil 4.1.2 «Oʻngga harakatlanish» belgisi taʼsir zonasida qayrilib olishga urinib qoidani buzadi.",
+[12/19/2026 8:53 PM] Chalgʻituvchi testlar: "Yashil ham, qizil ham oʻz trayektoriyasida qoidani buzmoqda.",
+      "Koʻk toʻgʻri bajaryapti, lekin yashil avtomobil qoidani buzadi.",
+      "Koʻk avtomobil qoidaga amal qilgani uchun «barchasi buzadi» varianti xato.",
+      "Yashil va qizil avtomobillar qoidani buzgani sababli bu variant notoʻgʻri."
+    ],
+    "ruleRef": "Manba: Qayrilib olish qoidalari va 4.1.2 belgisi"
+  },
+  {
+    "id": 9,
+    "image": "images/image9.jpg",
+    "topic": "Harakatlanishni boshlash, manyovr qilish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Qaysi avtomobil koʻrsatilgan yoʻnalish boʻyicha harakatlansa qoidani buzmaydi?",
+    "options": [
+      "A) Sariq",
+      "B) qizil",
+      "C) koʻk",
+      "D) koʻk va sariq"
+    ],
+    "correct": 2,
+    "optionReasons": [
+      "Aylanmadan chiqishda sariq avtomobil chetki oʻng tasmaga chiqish talabini buzib, ichki tasmaga burilmoqda.",
+      "Qizil avtomobil ham aylanmadan chiqishda chetki oʻng holatni egallamasdan chiqib ketmoqda.",
+      "Aylanma harakatlanish tashkil qilingan chorrahaga kirishda istalgan tasmadan kirishga ruxsat etiladi, shuning uchun koʻk avtomobil qoidani buzmaydi.",
+      "Koʻk qoidani buzmaydi, biroq sariq avtomobil aylanmadan chiqish qoidasini buzadi."
+    ],
+    "ruleRef": "Manba: Aylanma harakatlanish tashkil qilingan chorrahaga kirish va chiqish qoidalari"
+  }
+]
