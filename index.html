@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AvtoTest Mini App</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -123,7 +123,7 @@
 
     const QUESTIONS = [
       {
-        image: "images/image1.jpg",
+        image: "images/image1.jpg?v=2",
         question: "Qaysi avtomobil chorrahani birinchi kesib oʻtadi?",
         options: [
           "A) Faqat sariq",
@@ -137,7 +137,7 @@
         explanation: "Toʻgʻri javob: D) Sariq bilan oq bir vaqtda."
       },
       {
-        image: "images/image2.jpg",
+        image: "images/image2.jpg?v=2",
         question: "Yoʻl nechta qatnov qismidan iborat?",
         options: [
           "A) 1",
@@ -149,7 +149,7 @@
         explanation: "Toʻgʻri javob: A) 1."
       },
       {
-        image: "images/image3.jpg",
+        image: "images/image3.jpg?v=2",
         question: "Koʻk avtomobil oqga yoʻl berishi kerakmi?",
         options: [
           "A) Ha",
@@ -176,6 +176,7 @@
       const q = QUESTIONS[current];
       counterEl.textContent = `Savol ${current + 1} / ${QUESTIONS.length}`;
       scoreEl.textContent = `Toʻgʻri: ${score}`;
+      imgEl.removeAttribute("src");
       imgEl.src = q.image;
       textEl.textContent = q.question;
       optionsEl.innerHTML = "";
