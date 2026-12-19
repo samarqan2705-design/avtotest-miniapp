@@ -1,0 +1,198 @@
+[12/20/2026 12:21 AM] Chalgʻituvchi testlar: [
+  {
+    "id": 1,
+    "image": "images/image1.jpg?v=2",
+    "topic": "Chorrahalarda harakatlanish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Qaysi avtomobil chorrahani birinchi kesib oʻtadi?",
+    "options": [
+      "A) Faqat sariq",
+      "B) Yashil",
+      "C) Oq",
+      "D) Sariq bilan oq bir vaqtda",
+      "E) Sariq va yashil",
+      "F) Hammasi bir vaqtda"
+    ],
+    "correct": 3,
+    "optionReasons": [
+      "Sariq avtomobilning yoʻli boʻsh, lekin oq avtomobil ham uning trayektoriyasini kesib oʻtmagani uchun oq kutishi shart emas.",
+      "Yashil avtomobil boshqa transport yoʻnalishiga yoʻl berishi kerak, shuning uchun birinchi kira olmaydi.",
+      "Oq avtomobil yolgʻiz emas — u bilan bir paytda sariq avtomobil ham xalaqit bermay oʻta oladi.",
+      "Sariq va oq avtomobillarning harakat yoʻnalishlari kesishmaydi, shuning uchun ikkalasi bir vaqtda oʻtadi.",
+      "Yashil avtomobil sariq bilan birga birinchi boʻlib kira olmaydi.",
+      "Hamma avtomobillarning yoʻllari xavfsiz emas — bir vaqtda harakatlanish toʻqnashuvga olib keladi."
+    ],
+    "ruleRef": "Manba: Chorrahalarda harakatlanish qoidalari"
+  },
+  {
+    "id": 2,
+    "image": "images/image2.jpg?v=2",
+    "topic": "Umumiy qoidalar",
+    "ticket": 1,
+    "hard": true,
+    "question": "Yoʻl nechta qatnov qismidan iborat?",
+    "options": ["A) 1", "B) 2", "C) 3", "D) 4"],
+    "correct": 0,
+    "optionReasons": [
+      "Oʻrtadagi koʻtarilgan qurilma uzluksiz ajratuvchi mintaqa emas, balki xavfsizlik orolchasi. Shuning uchun qatnov qismi bitta.",
+      "Yoʻl 2 ta qatnov qismiga faqat uzunasiga choʻzilgan ajratuvchi mintaqa boʻlgandagina boʻlinadi.",
+      "Bu yerda tasmalar sonini qatnov qismlari soni bilan adashtirmaslik kerak.",
+      "Chiziqlar bilan ajratilgan boʻlaklar alohida qatnov qismlari emas, harakatlanish tasmalaridir."
+    ],
+    "ruleRef": "Manba: YHQ umumiy tushunchalar (qatnov qismi va xavfsizlik orolchasi)"
+  },
+  {
+    "id": 3,
+    "image": "images/image3.jpg?v=2",
+    "topic": "Chorrahalarda harakatlanish",
+    "ticket": 1,
+    "hard": false,
+    "question": "Koʻk avtomobil oqga yoʻl berishi kerakmi?",
+    "options": ["A) Ha", "B) Yoʻq"],
+    "correct": 0,
+    "optionReasons": [
+      "Koʻk avtomobil ustunlikka ega boʻlgan oq avtomobilning harakat yoʻnalishiga xalaqit bermasligi uchun yoʻl berishi kerak.",
+      "Yoʻl bermasdan harakatlanish oq avtomobilning yoʻlini kesib, xavfli vaziyat yaratadi."
+    ],
+    "ruleRef": "Manba: Chorrahalarda yoʻl berish qoidasi"
+  },
+  {
+    "id": 4,
+    "image": "images/image4.jpg",
+    "topic": "Chorrahalarda harakatlanish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Chorraxani birinchi boʻlib qaysi transport vositasi kesib oʻtadi?",
+    "options": [
+      "A) Yashil",
+      "B) Sariq",
+      "C) Koʻk",
+      "D) Qizil",
+      "E) Oʻzaro kelishgan holatda kimdir birinchi oʻtadi"
+    ],
+    "correct": 1,
+    "optionReasons": [
+      "Yashilning oʻng tomonida (haydovchi oʻrindigʻidan qaraganda yuqorida) sariq avtomobil turibdi, shuning uchun u sariqqa yoʻl berishi kerak.",
+      "Teng ahamiyatli chorrahada sariq avtomobilning oʻng tomoni boʻsh — oʻng qoʻl qoidasiga koʻra u birinchi boʻlib oʻtadi.",
+      "4.1.1 «Toʻgʻriga harakatlanish» belgisi ustunlik bermaydi; koʻkning oʻngida yashil bor.",
+      "Qizil chapga burilmoqda va oʻng qoʻldagi hamda qarama-qarshidagi transportga yoʻl berishi shart.",
+      "Oʻng tomoni boʻsh boʻlgan ishtirokchi borligi uchun oʻzaro kelishuv emas, oʻng qoʻl qoidasi ishlaydi."
+    ],
+    "ruleRef": "Manba: Teng ahamiyatli chorrahalarda oʻng qoʻl qoidasi"
+  },
+  {
+    "id": 5,
+    "image": "images/image5.jpg",
+    "topic": "Umumiy qoidalar",
+    "ticket": 1,
+    "hard": true,
+    "question": "Bu chorraha-",
+    "options": [
+      "A) Tartibga solingan teng ahamiyatli",
+[12/20/2026 12:21 AM] Chalgʻituvchi testlar: "B) Tartibga solingan teng ahamiyatli boʻlmagan",
+      "C) Tartibga solinmagan teng ahamiyatga ega boʻlmagan",
+      "D) Tartibga solinmagan teng ahamiyatga ega boʻlgan",
+      "E) Bu chorraha emas"
+    ],
+    "correct": 3,
+    "optionReasons": [
+      "Bu yerda ishlab turgan svetofor yoki tartibga soluvchi yoʻq, shuning uchun chorraha tartibga solingan emas.",
+      "Svetofor yoki tartibga soluvchi boʻlmagani uchun «tartibga solingan» taʼrifi mos kelmaydi.",
+      "Imtiyoz belgilari (2.1, 2.4 va boshqalar) oʻrnatilmagan; koʻk dumaloq belgi esa faqat majburiy yoʻnalishni koʻrsatadi, ustunlik bermaydi.",
+      "Svetofor ham, tartibga soluvchi ham, imtiyoz belgilari ham yoʻq — demak, bu tartibga solinmagan teng ahamiyatga ega boʻlgan chorraha.",
+      "Yoʻllarning bir sathda tutashishi toʻlaqonli T-simon chorrahani hosil qiladi."
+    ],
+    "ruleRef": "Manba: YHQ chorraha turlari va buyuruvchi belgilar"
+  },
+  {
+    "id": 6,
+    "image": "images/image6.jpg",
+    "topic": "Chorrahalarda harakatlanish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Chorraxani birinchi boʻlib qaysi transport vositasi kesib oʻtadi?",
+    "options": [
+      "A) Sariq",
+      "B) Yashil",
+      "C) Koʻk",
+      "D) Qizil",
+      "E) Oq",
+      "F) Oq va qizil"
+    ],
+    "correct": 4,
+    "optionReasons": [
+      "Sariq avtomobilning oʻng tomonida boshqa transport yoʻnalishi bor, shuning uchun u birinchi oʻta olmaydi.",
+      "Yashil avtomobil oʻng qoʻl qoidasiga koʻra ustunlikka ega transportga yoʻl berishi kerak.",
+      "Koʻk avtomobilning oʻng tomonida pastdan kirib kelayotgan transportlar bor.",
+      "Qizil chap tasmadan burilmoqda va oʻng tomonida oq avtomobil turgani uchun unga yoʻl beradi.",
+      "Oq avtomobilning oʻng tomoni boʻsh va u oʻngga burilayotgani uchun chorrahani birinchi boʻlib kesib oʻtadi.",
+      "Qizil oqning chap tomonida joylashgan va oʻng qoʻl qoidasi boʻyicha oqni oʻtkazib yuborishi kerak."
+    ],
+    "ruleRef": "Manba: Teng ahamiyatli chorrahalar va 5.8.1 belgisi"
+  },
+  {
+    "id": 7,
+    "image": "images/image7.jpg",
+    "topic": "Yoʻl belgilari va chiziqlari",
+    "ticket": 1,
+    "hard": true,
+    "question": "Koʻrsatilgan yoʻnalishlardan nechtasiga harakatlanishga ruxsat etilgan?",
+    "options": ["A) 1 ta", "B) 2 ta", "C) 3 ta", "D) 4 ta", "E) 5 ta", "F) 6 ta"],
+    "correct": 1,
+    "optionReasons": [
+      "Ruxsat etilgan yoʻnalish bitta emas — chorraha oldidagi va chorrahadagi belgilar talabiga mos keladigan 2 ta yoʻnalish mavjud.",
+      "Chorrahadagi belgilar va chiziqlar talabini hisobga olganda koʻrsatilgan yoʻnalishlardan faqat 2 tasiga ruxsat etilgan.",
+      "Uchinchi yoʻnalish oʻrnatilgan belgi talabini buzadi, shuning uchun 3 ta emas.",
+      "Koʻrsatilgan yoʻnalishlarning aksariyati belgilar bilan cheklangan.",
+      "Bu yerda jami 5 ta harf (А, Б, В, Г, Д) bor, lekin ularning hammasiga ruxsat berilmagan.",
+      "Rasmda jami 5 ta yoʻnalish chizilgan, 6 ta emas."
+    ],
+    "ruleRef": "Manba: Chorrahadagi yoʻl belgilari va qayrilib olish qoidalari"
+  },
+  {
+    "id": 8,
+    "image": "images/image8.jpg",
+    "topic": "Harakatlanishni boshlash, manyovr qilish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Qaysi avtomobil qayrilsa qoidani buzmaydi?",
+    "options": [
+      "A) yashil",
+      "B) koʻk",
+      "C) qizil",
+      "D) yashil va qizil",
+      "E) koʻk va yashil",
+      "F) barchasi buzadi",
+      "G) hech kim buzmaydi"
+    ],
+    "correct": 1,
+    "optionReasons": [
+      "Yashil avtomobil chorraha ichida qayrilib olib, qarama-qarshi yoʻnalishga chiqish qoidasini buzadi.",
+      "Koʻk avtomobil chorraha hududida belgilarga zid kelmagan holda qayrilib olayotgani uchun qoidani buzmaydi.",
+      "Qizil avtomobil 4.1.2 «Oʻngga harakatlanish» belgisi taʼsir zonasida qayrilib olishga urinib qoidani buzadi.",
+[12/20/2026 12:21 AM] Chalgʻituvchi testlar: "Yashil ham, qizil ham oʻz trayektoriyasida qoidani buzmoqda.",
+      "Koʻk toʻgʻri bajaryapti, lekin yashil avtomobil qoidani buzadi.",
+      "Koʻk avtomobil qoidaga amal qilgani uchun «barchasi buzadi» varianti xato.",
+      "Yashil va qizil avtomobillar qoidani buzgani sababli bu variant notoʻgʻri."
+    ],
+    "ruleRef": "Manba: Qayrilib olish qoidalari va 4.1.2 belgisi"
+  },
+  {
+    "id": 9,
+    "image": "images/image9.jpg",
+    "topic": "Harakatlanishni boshlash, manyovr qilish",
+    "ticket": 1,
+    "hard": true,
+    "question": "Qaysi avtomobil koʻrsatilgan yoʻnalish boʻyicha harakatlansa qoidani buzmaydi?",
+    "options": ["A) Sariq", "B) qizil", "C) koʻk", "D) koʻk va sariq"],
+    "correct": 2,
+    "optionReasons": [
+      "Aylanmadan chiqishda sariq avtomobil chetki oʻng tasmaga chiqish talabini buzib, ichki tasmaga burilmoqda.",
+      "Qizil avtomobil ham aylanmadan chiqishda chetki oʻng holatni egallamasdan chiqib ketmoqda.",
+      "Aylanma harakatlanish tashkil qilingan chorrahaga kirishda istalgan tasmadan kirishga ruxsat etiladi, shuning uchun koʻk avtomobil qoidani buzmaydi.",
+      "Koʻk qoidani buzmaydi, biroq sariq avtomobil aylanmadan chiqish qoidasini buzadi."
+    ],
+    "ruleRef": "Manba: Aylanma harakatlanish tashkil qilingan chorrahaga kirish va chiqish qoidalari"
+  }
+]

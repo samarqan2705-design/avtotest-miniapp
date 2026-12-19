@@ -1,0 +1,326 @@
+[12/20/2026 12:16 AM] Chalgʻituvchi testlar: const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+const EXAM_MINUTES = 25;
+const MISTAKES_KEY = "avtotest_mistake_ids";
+
+const app = document.getElementById("app");
+const imgModal = document.getElementById("imgModal");
+const modalImg = document.getElementById("modalImg");
+
+imgModal.addEventListener("click", () => {
+  imgModal.style.display = "none";
+});
+
+let questions = [];
+let timerId = null;
+let secondsLeft = EXAM_MINUTES * 60;
+let session = null;
+
+function getMistakeIds() {
+  try {
+    return JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveMistakeIds(ids) {
+  localStorage.setItem(MISTAKES_KEY, JSON.stringify([...new Set(ids)]));
+}
+
+function recordAnswer(questionId, isCorrect) {
+  const ids = getMistakeIds();
+  if (isCorrect) {
+    saveMistakeIds(ids.filter(id => id !== questionId));
+  } else {
+    ids.push(questionId);
+    saveMistakeIds(ids);
+  }
+}
+
+function stopTimer() {
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return ${m}:${s};
+}
+
+function startTimer() {
+  stopTimer();
+  secondsLeft = EXAM_MINUTES * 60;
+  timerId = setInterval(() => {
+    secondsLeft--;
+    const tEl = document.getElementById("timerBox");
+    if (tEl) tEl.textContent = formatTime(Math.max(0, secondsLeft));
+    if (secondsLeft <= 0) {
+      stopTimer();
+      renderResult(true);
+    }
+  }, 1000);
+}
+
+function openZoom(src) {
+  modalImg.src = src;
+  imgModal.style.display = "flex";
+}
+
+function preloadNext(idx) {
+  const next = session?.list[idx + 1];
+  if (next) {
+    const img = new Image();
+    img.src = next.image;
+  }
+}
+
+function renderHome() {
+  stopTimer();
+  session = null;
+  const hardCount = questions.filter(q => q.hard).length;
+  const mistakeCount = getMistakeIds().filter(id => questions.some(q => q.id === id)).length;
+  const topicsCount = new Set(questions.map(q => q.topic)).size;
+  const ticketsCount = new Set(questions.map(q => q.ticket)).size;
+
+  app.innerHTML = 
+    <div class="header">
+      <div class="title">AvtoTest</div>
+    </div>
+    <div class="menu-grid">
+      <button class="menu-card" onclick="startQuiz('Barcha testlar', questions, true, false)">
+        <div>
+          <div class="menu-name">Barcha testlar</div>
+          <div class="menu-desc">Har bir variant tushuntirilgan ochiq baza</div>
+        </div>
+        <span class="badge">${questions.length} ta</span>
+      </button>
+
+      <button class="menu-card mistakes" onclick="startMistakes()">
+        <div>
+          <div class="menu-name">Xatolar ustida ishlash</div>
+          <div class="menu-desc">Oldin xato belgilangan savollarni qayta yechish</div>
+        </div>
+        <span class="badge">${mistakeCount} ta</span>
+      </button>
+
+      <button class="menu-card" onclick="renderTopics()">
+        <div>
+          <div class="menu-name">Mavzulashtirilgan testlar</div>
+          <div class="menu-desc">YHQ mavzulari boʻyicha saralangan</div>
+        </div>
+        <span class="badge">${topicsCount} mavzu</span>
+      </button>
+
+      <button class="menu-card hard" onclick="startHard()">
+        <div>
+          <div class="menu-name">Qiyin testlar</div>
+          <div class="menu-desc">Chalgʻituvchi va tuzoqli savollar</div>
+        </div>
+        <span class="badge">${hardCount} ta</span>
+      </button>
+
+      <button class="menu-card" onclick="renderTickets()">
+        <div>
+          <div class="menu-name">Biletlar</div>
+          <div class="menu-desc">Bilet raqami boʻyicha yechish</div>
+        </div>
+        <span class="badge">${ticketsCount} bilet</span>
+      </button>
+
+      <button class="menu-card exam" onclick="startExam()">
+        <div>
+          <div class="menu-name">Imtihon rejimi</div>
+          <div class="menu-desc">Aralash savollar va 25 daqiqalik taymer</div>
+        </div>
+        <span class="badge">25:00</span>
+      </button>
+    </div>
+  ;
+}
+[12/20/2026 12:16 AM] Chalgʻituvchi testlar: function startMistakes() {
+  const ids = getMistakeIds();
+  const list = questions.filter(q => ids.includes(q.id));
+  if (!list.length) {
+    app.innerHTML = 
+      <div class="header">
+        <button class="back-btn" onclick="renderHome()">← Orqaga</button>
+        <div class="title">Xatolar</div>
+        <span></span>
+      </div>
+      <div class="card result">
+        <h2>Hozircha xatolar yoʻq</h2>
+        <p>Biror savolda xato qilsangiz, u avtomatik shu boʻlimga tushadi.</p>
+        <button class="primary-btn" onclick="renderHome()">Bosh menyuga qaytish</button>
+      </div>
+    ;
+    return;
+  }
+  startQuiz("Xatolar ustida ishlash", list, true, false);
+}
+
+function renderTopics() {
+  stopTimer();
+  const topics = [...new Set(questions.map(q => q.topic))];
+  app.innerHTML = 
+    <div class="header">
+      <button class="back-btn" onclick="renderHome()">← Orqaga</button>
+      <div class="title">Mavzular</div>
+      <span></span>
+    </div>
+    <div class="menu-grid">
+      ${topics.map((t, i) => {
+        const cnt = questions.filter(q => q.topic === t).length;
+        return 
+          <button class="menu-card" onclick="startTopic(${i})">
+            <div>
+              <div class="menu-name">${t}</div>
+              <div class="menu-desc">Shu mavzudagi barcha savollar</div>
+            </div>
+            <span class="badge">${cnt} ta</span>
+          </button>
+        ;
+      }).join("")}
+    </div>
+  ;
+}
+
+function startTopic(topicIdx) {
+  const topics = [...new Set(questions.map(q => q.topic))];
+  const chosen = topics[topicIdx];
+  startQuiz(chosen, questions.filter(q => q.topic === chosen), true, false);
+}
+
+function startHard() {
+  const list = questions.filter(q => q.hard);
+  startQuiz("Qiyin testlar", list.length ? list : questions, true, false);
+}
+
+function renderTickets() {
+  stopTimer();
+  const tickets = [...new Set(questions.map(q => q.ticket))].sort((a, b) => a - b);
+  app.innerHTML = 
+    <div class="header">
+      <button class="back-btn" onclick="renderHome()">← Orqaga</button>
+      <div class="title">Biletlar</div>
+      <span></span>
+    </div>
+    <div class="menu-grid">
+      ${tickets.map(num => {
+        const cnt = questions.filter(q => q.ticket === num).length;
+        return 
+          <button class="menu-card" onclick="startTicket(${num})">
+            <div>
+              <div class="menu-name">${num}-bilet</div>
+              <div class="menu-desc">Bilet savollarini yechish</div>
+            </div>
+            <span class="badge">${cnt} ta</span>
+          </button>
+        ;
+      }).join("")}
+    </div>
+  ;
+}
+
+function startTicket(num) {
+  startQuiz(${num}-bilet, questions.filter(q => q.ticket === num), true, false);
+}
+
+function startExam() {
+  const shuffled = [...questions].sort(() => Math.random() - 0.5).slice(0, 20);
+  startQuiz("Imtihon", shuffled, true, true);
+}
+
+function startQuiz(title, list, useTimer, isExam) {
+  session = { title, list, index: 0, answers: {}, useTimer, isExam };
+  if (useTimer) startTimer();
+  else stopTimer();
+  renderQuestion();
+}
+
+function jumpTo(i) {
+  session.index = i;
+  renderQuestion();
+}
+
+function pickOption(optIdx) {
+  if (session.answers[session.index] !== undefined) return;
+  const q = session.list[session.index];
+  session.answers[session.index] = optIdx;
+  recordAnswer(q.id, optIdx === q.correct);
+  renderQuestion();
+}
+
+function nextStep() {
+  if (session.index < session.list.length - 1) {
+    session.index++;
+    renderQuestion();
+  } else {
+    stopTimer();
+    renderResult(false);
+  }
+}
+
+function renderQuestion() {
+  const q = session.list[session.index];
+  const chosen = session.answers[session.index];
+  const answered = chosen !== undefined;
+  preloadNext(session.index);
+
+  const numsHtml = session.list.map((item, i) => {
+    const a = session.answers[i];
+    let cls = "num-btn";
+    if (i === session.index) cls += " active";
+    if (a !== undefined) cls += a === item.correct ? " ok" : " err";
+    return <button class="${cls}" onclick="jumpTo(${i})">${i + 1}</button>;
+  }).join("");
+[12/20/2026 12:16 AM] Chalgʻituvchi testlar: const optsHtml = q.options.map((label, i) => {
+    let cls = "opt";
+    if (answered) {
+      if (i === q.correct) cls += " correct";
+      else if (i === chosen) cls += " wrong";
+    }
+    return <button class="${cls}" ${answered ? "disabled" : ""} onclick="pickOption(${i})">${label}</button>;
+  }).join("");
+
+  let feedbackHtml = "";
+  if (answered) {
+    const chosenReason = q.optionReasons?.[chosen] || "";
+    const rightReason = q.optionReasons?.[q.correct] || "";
+    const wrongBlock = chosen !== q.correct
+      ? <div class="reason-wrong"><b>Nega siz tanlagan variant xato:</b> ${chosenReason}</div>
+      : "";
+    const rightBlock = <div class="reason-right"><b>Nega toʻgʻri javob (${q.options[q.correct]}):</b> ${rightReason}</div>;
+    const ruleBlock = q.ruleRef ? <div class="rule-ref">${q.ruleRef}</div> : "";
+    feedbackHtml = <div class="reason-box">${wrongBlock}${rightBlock}${ruleBlock}</div>;
+  }
+
+  const isLast = session.index === session.list.length - 1;
+
+  app.innerHTML = 
+    <div class="header">
+      <button class="back-btn" onclick="renderHome()">← Menyu</button>
+      <div class="title" style="font-size:15px">${session.title}</div>
+      ${session.useTimer ? <div id="timerBox" class="timer">${formatTime(secondsLeft)}</div> : "<span></span>"}
+    </div>
+    <div class="nums">${numsHtml}</div>
+    <div class="card">
+      <div class="meta">
+        <span>${q.topic}</span>
+        <span>${q.ticket}-bilet${q.hard ? " • Qiyin" : ""}</span>
+      </div>
+      <img class="photo" src="${q.image}" alt="Savol rasmi" onclick="openZoom('${q.image}')" />
+      <div class="question">${q.question}</div>
+      <div class="options">${optsHtml}</div>
+      ${feedbackHtml}
+      ${answered ? <button class="primary-btn" onclick="nextStep()">${isLast ? "Natijani koʻrish" : "Keyingi savol"}</button> : ""}
+    </div>
+  ;
+}
